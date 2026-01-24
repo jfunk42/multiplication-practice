@@ -1,0 +1,10 @@
+#!/usr/bin/expect -f
+
+set timeout 120
+
+spawn npx eas-cli@latest init --id c2e2c57d-c9f0-4022-ba83-939ebaf96954
+
+expect "Do you wish to overwrite it?"
+send "y\r"
+
+expect eof

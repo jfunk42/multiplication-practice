@@ -1,0 +1,242 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  Alert,
+} from 'react-native';
+
+export default function HomeScreen({ navigation }) {
+  const [range1Min, setRange1Min] = useState('1');
+  const [range1Max, setRange1Max] = useState('10');
+  const [range2Min, setRange2Min] = useState('1');
+  const [range2Max, setRange2Max] = useState('10');
+  const [numQuestions, setNumQuestions] = useState('10');
+
+  const validateAndStart = () => {
+    const r1Min = parseInt(range1Min);
+    const r1Max = parseInt(range1Max);
+    const r2Min = parseInt(range2Min);
+    const r2Max = parseInt(range2Max);
+    const numQ = parseInt(numQuestions);
+
+    if (isNaN(r1Min) || isNaN(r1Max) || isNaN(r2Min) || isNaN(r2Max) || isNaN(numQ)) {
+      Alert.alert('Invalid Input', 'Please enter valid numbers');
+      return;
+    }
+
+    if (r1Min > r1Max) {
+      Alert.alert('Invalid Range', 'First range: min must be less than or equal to max');
+      return;
+    }
+
+    if (r2Min > r2Max) {
+      Alert.alert('Invalid Range', 'Second range: min must be less than or equal to max');
+      return;
+    }
+
+    if (numQ < 1 || numQ > 100) {
+      Alert.alert('Invalid Number', 'Number of questions must be between 1 and 100');
+      return;
+    }
+
+    navigation.navigate('Quiz', {
+      range1: { min: r1Min, max: r1Max },
+      range2: { min: r2Min, max: r2Max },
+      numQuestions: numQ,
+    });
+  };
+
+  return (
+    <ScrollView style={styles.container}>
+      <View style={styles.content}>
+        <Text style={styles.title}>Math Quiz Setup</Text>
+        <Text style={styles.subtitle}>
+          Practice multiplication with custom number ranges!
+        </Text>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>First Number Range</Text>
+          <View style={styles.rangeRow}>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Min</Text>
+              <TextInput
+                style={styles.input}
+                value={range1Min}
+                onChangeText={setRange1Min}
+                keyboardType="numeric"
+                placeholder="1"
+              />
+            </View>
+            <Text style={styles.rangeSeparator}>to</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Max</Text>
+              <TextInput
+                style={styles.input}
+                value={range1Max}
+                onChangeText={setRange1Max}
+                keyboardType="numeric"
+                placeholder="10"
+              />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Second Number Range</Text>
+          <View style={styles.rangeRow}>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Min</Text>
+              <TextInput
+                style={styles.input}
+                value={range2Min}
+                onChangeText={setRange2Min}
+                keyboardType="numeric"
+                placeholder="1"
+              />
+            </View>
+            <Text style={styles.rangeSeparator}>to</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Max</Text>
+              <TextInput
+                style={styles.input}
+                value={range2Max}
+                onChangeText={setRange2Max}
+                keyboardType="numeric"
+                placeholder="10"
+              />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Number of Questions</Text>
+          <TextInput
+            style={[styles.input, styles.fullWidthInput]}
+            value={numQuestions}
+            onChangeText={setNumQuestions}
+            keyboardType="numeric"
+            placeholder="10"
+          />
+        </View>
+
+        <TouchableOpacity style={styles.startButton} onPress={validateAndStart}>
+          <Text style={styles.startButtonText}>Start Quiz</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.historyButton}
+          onPress={() => navigation.navigate('History')}
+        >
+          <Text style={styles.historyButtonText}>View Performance History</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  content: {
+    padding: 20,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#666',
+    marginBottom: 30,
+    textAlign: 'center',
+  },
+  section: {
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 15,
+  },
+  rangeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  inputGroup: {
+    flex: 1,
+  },
+  label: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 5,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+    backgroundColor: '#fafafa',
+  },
+  fullWidthInput: {
+    width: '100%',
+  },
+  rangeSeparator: {
+    marginHorizontal: 15,
+    fontSize: 16,
+    color: '#999',
+  },
+  startButton: {
+    backgroundColor: '#4CAF50',
+    borderRadius: 10,
+    padding: 18,
+    alignItems: 'center',
+    marginTop: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  startButtonText: {
+    color: 'white',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  historyButton: {
+    backgroundColor: '#2196F3',
+    borderRadius: 10,
+    padding: 18,
+    alignItems: 'center',
+    marginTop: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  historyButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+});

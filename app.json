@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Math Quiz App",
+    "slug": "math-quiz-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mathquizapp"
+    },
+    "android": {
+      "package": "com.mathquizapp",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#4CAF50"
+      }
+    },
+    "web": {},
+    "extra": {
+      "eas": {
+        "projectId": "c2e2c57d-c9f0-4022-ba83-939ebaf96954"
+      }
+    },
+    "owner": "jfunk42s-organization"
+  }
+}
