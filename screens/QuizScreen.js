@@ -97,7 +97,10 @@ export default function QuizScreen({ route, navigation }) {
       updatedQuestions[currentQuestionIndex].userAttempts = newAttempts;
       setQuestions(updatedQuestions);
 
-      setCorrectCount(correctCount + 1);
+      // Only count as correct if answered on first try
+      if (newAttempts === 1) {
+        setCorrectCount(correctCount + 1);
+      }
 
       setTimeout(() => {
         moveToNextQuestion(updatedAllResults);
@@ -243,6 +246,14 @@ export default function QuizScreen({ route, navigation }) {
             </View>
           )}
 
+          <TouchableOpacity
+            style={styles.submitButton}
+            onPress={handleSubmit}
+            disabled={attempts >= 3 && !questions[currentQuestionIndex].solved}
+          >
+            <Text style={styles.submitButtonText}>Submit Answer</Text>
+          </TouchableOpacity>
+
           <View style={styles.keypadContainer}>
             <View style={styles.keypadRow}>
               {['7', '8', '9'].map((num) => (
@@ -298,14 +309,6 @@ export default function QuizScreen({ route, navigation }) {
               </TouchableOpacity>
             </View>
           </View>
-
-          <TouchableOpacity
-            style={styles.submitButton}
-            onPress={handleSubmit}
-            disabled={attempts >= 3 && !questions[currentQuestionIndex].solved}
-          >
-            <Text style={styles.submitButtonText}>Submit Answer</Text>
-          </TouchableOpacity>
         </View>
       </View>
     </ScrollView>
@@ -410,7 +413,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 18,
     alignItems: 'center',
-    marginTop: 10,
+    marginBottom: 15,
   },
   submitButtonText: {
     color: 'white',
