@@ -313,7 +313,7 @@ export default function HistoryScreen({ navigation }) {
                                   </Text>
                                 )}
                                 <Text style={styles.questionAttempts}>
-                                  {q.attempts === 1 ? 'Attempt' : 'Attempts'}: {q.attempts}
+                                  Attempt: {q.attempts}
                                 </Text>
                               </View>
                             </View>
