@@ -98,12 +98,14 @@ export default function QuizScreen({ route, navigation }) {
       setQuestions(updatedQuestions);
 
       // Only count as correct if answered on first try
+      let newCorrectCount = correctCount;
       if (newAttempts === 1) {
-        setCorrectCount(correctCount + 1);
+        newCorrectCount = correctCount + 1;
+        setCorrectCount(newCorrectCount);
       }
 
       setTimeout(() => {
-        moveToNextQuestion(updatedAllResults);
+        moveToNextQuestion(updatedAllResults, undefined, newCorrectCount);
       }, 1000);
     } else {
       if (newAttempts >= 3) {
@@ -141,7 +143,7 @@ export default function QuizScreen({ route, navigation }) {
     }
   };
 
-  const moveToNextQuestion = (updatedResults, updatedWrongAnswers) => {
+  const moveToNextQuestion = (updatedResults, updatedWrongAnswers, newCorrectCount) => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setUserAnswer('');
@@ -153,7 +155,7 @@ export default function QuizScreen({ route, navigation }) {
     } else {
       navigation.replace('Results', {
         totalQuestions: numQuestions,
-        correctCount: correctCount,
+        correctCount: newCorrectCount !== undefined ? newCorrectCount : correctCount,
         wrongAnswers: updatedWrongAnswers || wrongAnswers,
         allQuestionResults: updatedResults || allQuestionResults,
         range1,
