@@ -98,14 +98,15 @@ export default function QuizScreen({ route, navigation }) {
       setQuestions(updatedQuestions);
 
       // Only count as correct if answered on first try
-      let newCorrectCount = correctCount;
       if (newAttempts === 1) {
-        newCorrectCount = correctCount + 1;
-        setCorrectCount(newCorrectCount);
+        setCorrectCount(prev => prev + 1);
       }
 
+      // Calculate correct count from results
+      const firstTryCorrect = updatedAllResults.filter(r => r.isCorrect && r.attempts === 1).length;
+
       setTimeout(() => {
-        moveToNextQuestion(updatedAllResults, undefined, newCorrectCount);
+        moveToNextQuestion(updatedAllResults, undefined, firstTryCorrect);
       }, 1000);
     } else {
       if (newAttempts >= 3) {

@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -38,30 +39,42 @@ export default function HistoryScreen({ navigation }) {
     }
   };
 
-  const clearHistory = () => {
-    Alert.alert(
-      'Clear History',
-      'Are you sure you want to clear all performance history?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Clear',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await AsyncStorage.removeItem('quizHistory');
-              setHistory([]);
-            } catch (error) {
-              console.error('Error clearing history:', error);
-              Alert.alert('Error', 'Failed to clear history');
-            }
-          },
-        },
-      ]
-    );
+  const clearHistory = async () => {
+    // Use window.confirm for web compatibility
+    const confirmed = Platform.OS === 'web'
+      ? window.confirm('Are you sure you want to clear all performance history?')
+      : await new Promise((resolve) => {
+          Alert.alert(
+            'Clear History',
+            'Are you sure you want to clear all performance history?',
+            [
+              {
+                text: 'Cancel',
+                style: 'cancel',
+                onPress: () => resolve(false),
+              },
+              {
+                text: 'Clear',
+                style: 'destructive',
+                onPress: () => resolve(true),
+              },
+            ]
+          );
+        });
+
+    if (confirmed) {
+      try {
+        await AsyncStorage.removeItem('quizHistory');
+        setHistory([]);
+      } catch (error) {
+        console.error('Error clearing history:', error);
+        if (Platform.OS === 'web') {
+          alert('Failed to clear history');
+        } else {
+          Alert.alert('Error', 'Failed to clear history');
+        }
+      }
+    }
   };
 
   const formatDate = (isoString) => {
