@@ -313,9 +313,7 @@ export default function HistoryScreen({ navigation }) {
                                   </Text>
                                 )}
                                 <Text style={styles.questionAttempts}>
-                                  Attempts: {q.attempts}
-                                  {q.isCorrect && q.attempts > 1 && ' (Eventually got it!)'}
-                                  {!q.isCorrect && ' (Never got it)'}
+                                  {q.attempts === 1 ? 'Attempt' : 'Attempts'}: {q.attempts}
                                 </Text>
                               </View>
                             </View>

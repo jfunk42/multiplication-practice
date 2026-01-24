@@ -230,7 +230,7 @@ export default function QuizScreen({ route, navigation }) {
           ) : (
             <View style={styles.attemptsContainer}>
               <Text style={styles.attemptsText}>
-                Attempts: {attempts} / 3
+                {attempts === 1 ? 'Attempt' : 'Attempts'}: {attempts} / 3
               </Text>
             </View>
           )}
