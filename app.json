@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Math Quiz App",
-    "slug": "math-quiz-app",
+    "slug": "mathquiz",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
