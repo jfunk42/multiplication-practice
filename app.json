@@ -13,12 +13,29 @@
       "bundleIdentifier": "com.mathquizapp"
     },
     "android": {
-      "package": "com.mathquizapp",
+      "package": "com.jfunk42.mathquiz",
       "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#4CAF50"
+      },
+      "config": {
+        "resConfigs": ["en"]
       }
     },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "targetSdkVersion": 35,
+            "compileSdkVersion": 35,
+            "defaultConfig": {
+              "resConfigs": ["en"]
+            }
+          }
+        }
+      ]
+    ],
     "web": {},
     "extra": {
       "eas": {

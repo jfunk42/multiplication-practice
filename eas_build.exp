@@ -1,0 +1,17 @@
+#!/usr/bin/expect -f
+
+set timeout 600
+
+spawn eas build -p android --profile preview
+
+expect {
+    "Generate a new Android Keystore?" {
+        send "y\r"
+        exp_continue
+    }
+    "Would you like to proceed?" {
+        send "y\r"
+        exp_continue
+    }
+    eof
+}
