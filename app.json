@@ -17,21 +17,17 @@
       "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#4CAF50"
-      },
-      "config": {
-        "resConfigs": ["en"]
       }
     },
     "plugins": [
+      "./plugins/withAndroidResConfigs.js",
       [
         "expo-build-properties",
         {
           "android": {
-            "targetSdkVersion": 35,
             "compileSdkVersion": 35,
-            "defaultConfig": {
-              "resConfigs": ["en"]
-            }
+            "targetSdkVersion": 35,
+            "buildToolsVersion": "34.0.0"
           }
         }
       ]
