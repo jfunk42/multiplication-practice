@@ -29,14 +29,19 @@ export default function HomeScreen({ navigation }) {
     // Only allow numbers
     const numericValue = value.replace(/[^0-9]/g, '');
     setRange1Max(numericValue);
-    const num = parseInt(numericValue);
-    if (!isNaN(num) && num > MAX_NUMBER) {
+  };
+
+  const handleRange1MaxBlur = () => {
+    const num = parseInt(range1Max);
+    if (isNaN(num) || range1Max === '') return;
+
+    if (num > MAX_NUMBER) {
       Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
       return;
     }
     // Check product if both max values are set
     const r2Max = parseInt(range2Max);
-    if (!isNaN(num) && !isNaN(r2Max) && num * r2Max > MAX_PRODUCT) {
+    if (!isNaN(r2Max) && num * r2Max > MAX_PRODUCT) {
       Alert.alert(
         'Product Too Large',
         `${num.toLocaleString()} × ${r2Max.toLocaleString()} = ${(num * r2Max).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
@@ -54,14 +59,19 @@ export default function HomeScreen({ navigation }) {
     // Only allow numbers
     const numericValue = value.replace(/[^0-9]/g, '');
     setRange2Max(numericValue);
-    const num = parseInt(numericValue);
-    if (!isNaN(num) && num > MAX_NUMBER) {
+  };
+
+  const handleRange2MaxBlur = () => {
+    const num = parseInt(range2Max);
+    if (isNaN(num) || range2Max === '') return;
+
+    if (num > MAX_NUMBER) {
       Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
       return;
     }
     // Check product if both max values are set
     const r1Max = parseInt(range1Max);
-    if (!isNaN(num) && !isNaN(r1Max) && r1Max * num > MAX_PRODUCT) {
+    if (!isNaN(r1Max) && r1Max * num > MAX_PRODUCT) {
       Alert.alert(
         'Product Too Large',
         `${r1Max.toLocaleString()} × ${num.toLocaleString()} = ${(r1Max * num).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
@@ -162,6 +172,7 @@ export default function HomeScreen({ navigation }) {
                 style={styles.input}
                 value={range1Max}
                 onChangeText={handleRange1MaxChange}
+                onBlur={handleRange1MaxBlur}
                 keyboardType="numeric"
                 placeholder="10"
               />
@@ -189,6 +200,7 @@ export default function HomeScreen({ navigation }) {
                 style={styles.input}
                 value={range2Max}
                 onChangeText={handleRange2MaxChange}
+                onBlur={handleRange2MaxBlur}
                 keyboardType="numeric"
                 placeholder="10"
               />
