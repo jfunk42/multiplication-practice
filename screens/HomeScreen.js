@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,11 @@ export default function HomeScreen({ navigation }) {
   const [range2Min, setRange2Min] = useState('1');
   const [range2Max, setRange2Max] = useState('10');
   const [numQuestions, setNumQuestions] = useState('10');
+
+  const range1MinRef = useRef(null);
+  const range1MaxRef = useRef(null);
+  const range2MinRef = useRef(null);
+  const range2MaxRef = useRef(null);
 
   const MAX_NUMBER = 999999;
   const MAX_PRODUCT = 100000000;
@@ -43,6 +48,8 @@ export default function HomeScreen({ navigation }) {
     const r1Max = parseInt(range1Max);
     if (!isNaN(r1Max) && num > r1Max) {
       showAlert('Invalid Range', `First range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r1Max.toLocaleString()})`);
+      setTimeout(() => range1MinRef.current?.focus(), 100);
+      return;
     }
   };
 
@@ -58,6 +65,7 @@ export default function HomeScreen({ navigation }) {
 
     if (num > MAX_NUMBER) {
       showAlert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
+      setTimeout(() => range1MaxRef.current?.focus(), 100);
       return;
     }
 
@@ -65,6 +73,7 @@ export default function HomeScreen({ navigation }) {
     const r1Min = parseInt(range1Min);
     if (!isNaN(r1Min) && num < r1Min) {
       showAlert('Invalid Range', `First range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r1Min.toLocaleString()})`);
+      setTimeout(() => range1MaxRef.current?.focus(), 100);
       return;
     }
 
@@ -75,6 +84,8 @@ export default function HomeScreen({ navigation }) {
         'Product Too Large',
         `${num.toLocaleString()} × ${r2Max.toLocaleString()} = ${(num * r2Max).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
       );
+      setTimeout(() => range1MaxRef.current?.focus(), 100);
+      return;
     }
   };
 
@@ -92,6 +103,8 @@ export default function HomeScreen({ navigation }) {
     const r2Max = parseInt(range2Max);
     if (!isNaN(r2Max) && num > r2Max) {
       showAlert('Invalid Range', `Second range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r2Max.toLocaleString()})`);
+      setTimeout(() => range2MinRef.current?.focus(), 100);
+      return;
     }
   };
 
@@ -107,6 +120,7 @@ export default function HomeScreen({ navigation }) {
 
     if (num > MAX_NUMBER) {
       showAlert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
+      setTimeout(() => range2MaxRef.current?.focus(), 100);
       return;
     }
 
@@ -114,6 +128,7 @@ export default function HomeScreen({ navigation }) {
     const r2Min = parseInt(range2Min);
     if (!isNaN(r2Min) && num < r2Min) {
       showAlert('Invalid Range', `Second range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r2Min.toLocaleString()})`);
+      setTimeout(() => range2MaxRef.current?.focus(), 100);
       return;
     }
 
@@ -124,6 +139,8 @@ export default function HomeScreen({ navigation }) {
         'Product Too Large',
         `${r1Max.toLocaleString()} × ${num.toLocaleString()} = ${(r1Max * num).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
       );
+      setTimeout(() => range2MaxRef.current?.focus(), 100);
+      return;
     }
   };
 
@@ -206,6 +223,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Min</Text>
               <TextInput
+                ref={range1MinRef}
                 style={styles.input}
                 value={range1Min}
                 onChangeText={handleRange1MinChange}
@@ -218,6 +236,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Max</Text>
               <TextInput
+                ref={range1MaxRef}
                 style={styles.input}
                 value={range1Max}
                 onChangeText={handleRange1MaxChange}
@@ -235,6 +254,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Min</Text>
               <TextInput
+                ref={range2MinRef}
                 style={styles.input}
                 value={range2Min}
                 onChangeText={handleRange2MinChange}
@@ -247,6 +267,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Max</Text>
               <TextInput
+                ref={range2MaxRef}
                 style={styles.input}
                 value={range2Max}
                 onChangeText={handleRange2MaxChange}
