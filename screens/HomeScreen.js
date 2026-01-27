@@ -19,9 +19,17 @@ export default function HomeScreen({ navigation }) {
   const MAX_NUMBER = 999999;
   const MAX_PRODUCT = 100000000;
 
+  const handleRange1MinChange = (value) => {
+    // Only allow numbers
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setRange1Min(numericValue);
+  };
+
   const handleRange1MaxChange = (value) => {
-    setRange1Max(value);
-    const num = parseInt(value);
+    // Only allow numbers
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setRange1Max(numericValue);
+    const num = parseInt(numericValue);
     if (!isNaN(num) && num > MAX_NUMBER) {
       Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
       return;
@@ -36,9 +44,17 @@ export default function HomeScreen({ navigation }) {
     }
   };
 
+  const handleRange2MinChange = (value) => {
+    // Only allow numbers
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setRange2Min(numericValue);
+  };
+
   const handleRange2MaxChange = (value) => {
-    setRange2Max(value);
-    const num = parseInt(value);
+    // Only allow numbers
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setRange2Max(numericValue);
+    const num = parseInt(numericValue);
     if (!isNaN(num) && num > MAX_NUMBER) {
       Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
       return;
@@ -51,6 +67,12 @@ export default function HomeScreen({ navigation }) {
         `${r1Max.toLocaleString()} × ${num.toLocaleString()} = ${(r1Max * num).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
       );
     }
+  };
+
+  const handleNumQuestionsChange = (value) => {
+    // Only allow numbers
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setNumQuestions(numericValue);
   };
 
   const validateAndStart = () => {
@@ -128,7 +150,7 @@ export default function HomeScreen({ navigation }) {
               <TextInput
                 style={styles.input}
                 value={range1Min}
-                onChangeText={setRange1Min}
+                onChangeText={handleRange1MinChange}
                 keyboardType="numeric"
                 placeholder="1"
               />
@@ -155,7 +177,7 @@ export default function HomeScreen({ navigation }) {
               <TextInput
                 style={styles.input}
                 value={range2Min}
-                onChangeText={setRange2Min}
+                onChangeText={handleRange2MinChange}
                 keyboardType="numeric"
                 placeholder="1"
               />
@@ -179,7 +201,7 @@ export default function HomeScreen({ navigation }) {
           <TextInput
             style={[styles.input, styles.fullWidthInput]}
             value={numQuestions}
-            onChangeText={setNumQuestions}
+            onChangeText={handleNumQuestionsChange}
             keyboardType="numeric"
             placeholder="10"
           />
