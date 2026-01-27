@@ -29,9 +29,9 @@ export default function HomeScreen({ navigation }) {
     }
 
     // Check maximum individual number limits
-    const MAX_NUMBER = 999;
+    const MAX_NUMBER = 999999;
     if (r1Min > MAX_NUMBER || r1Max > MAX_NUMBER || r2Min > MAX_NUMBER || r2Max > MAX_NUMBER) {
-      Alert.alert('Numbers Too Large', `Individual numbers must be ${MAX_NUMBER} or less to prevent display issues`);
+      Alert.alert('Numbers Too Large', `Individual numbers must be ${MAX_NUMBER.toLocaleString()} or less to prevent display issues`);
       return;
     }
 
@@ -53,11 +53,11 @@ export default function HomeScreen({ navigation }) {
 
     // Check that the maximum product won't be too large
     const maxProduct = r1Max * r2Max;
-    const MAX_PRODUCT = 100000;
+    const MAX_PRODUCT = 100000000;
     if (maxProduct > MAX_PRODUCT) {
       Alert.alert(
         'Product Too Large',
-        `The largest possible answer (${r1Max} × ${r2Max} = ${maxProduct.toLocaleString()}) exceeds ${MAX_PRODUCT.toLocaleString()}.\n\nPlease use smaller numbers to prevent display issues.`
+        `The largest possible answer (${r1Max.toLocaleString()} × ${r2Max.toLocaleString()} = ${maxProduct.toLocaleString()}) exceeds ${MAX_PRODUCT.toLocaleString()}.\n\nPlease use smaller numbers to prevent display issues.`
       );
       return;
     }
@@ -82,7 +82,7 @@ export default function HomeScreen({ navigation }) {
           Practice multiplication with custom number ranges!
         </Text>
         <Text style={styles.hint}>
-          (Numbers up to 999, max product: 100,000)
+          (Numbers up to 999,999, max product: 100,000,000)
         </Text>
 
         <View style={styles.section}>
