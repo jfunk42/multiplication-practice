@@ -25,6 +25,17 @@ export default function HomeScreen({ navigation }) {
     setRange1Min(numericValue);
   };
 
+  const handleRange1MinBlur = () => {
+    const num = parseInt(range1Min);
+    if (isNaN(num) || range1Min === '') return;
+
+    // Check that min is less than or equal to max
+    const r1Max = parseInt(range1Max);
+    if (!isNaN(r1Max) && num > r1Max) {
+      Alert.alert('Invalid Range', `First range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r1Max.toLocaleString()})`);
+    }
+  };
+
   const handleRange1MaxChange = (value) => {
     // Only allow numbers
     const numericValue = value.replace(/[^0-9]/g, '');
@@ -39,6 +50,14 @@ export default function HomeScreen({ navigation }) {
       Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
       return;
     }
+
+    // Check that max is greater than or equal to min
+    const r1Min = parseInt(range1Min);
+    if (!isNaN(r1Min) && num < r1Min) {
+      Alert.alert('Invalid Range', `First range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r1Min.toLocaleString()})`);
+      return;
+    }
+
     // Check product if both max values are set
     const r2Max = parseInt(range2Max);
     if (!isNaN(r2Max) && num * r2Max > MAX_PRODUCT) {
@@ -55,6 +74,17 @@ export default function HomeScreen({ navigation }) {
     setRange2Min(numericValue);
   };
 
+  const handleRange2MinBlur = () => {
+    const num = parseInt(range2Min);
+    if (isNaN(num) || range2Min === '') return;
+
+    // Check that min is less than or equal to max
+    const r2Max = parseInt(range2Max);
+    if (!isNaN(r2Max) && num > r2Max) {
+      Alert.alert('Invalid Range', `Second range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r2Max.toLocaleString()})`);
+    }
+  };
+
   const handleRange2MaxChange = (value) => {
     // Only allow numbers
     const numericValue = value.replace(/[^0-9]/g, '');
@@ -69,6 +99,14 @@ export default function HomeScreen({ navigation }) {
       Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
       return;
     }
+
+    // Check that max is greater than or equal to min
+    const r2Min = parseInt(range2Min);
+    if (!isNaN(r2Min) && num < r2Min) {
+      Alert.alert('Invalid Range', `Second range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r2Min.toLocaleString()})`);
+      return;
+    }
+
     // Check product if both max values are set
     const r1Max = parseInt(range1Max);
     if (!isNaN(r1Max) && r1Max * num > MAX_PRODUCT) {
@@ -161,6 +199,7 @@ export default function HomeScreen({ navigation }) {
                 style={styles.input}
                 value={range1Min}
                 onChangeText={handleRange1MinChange}
+                onBlur={handleRange1MinBlur}
                 keyboardType="numeric"
                 placeholder="1"
               />
@@ -189,6 +228,7 @@ export default function HomeScreen({ navigation }) {
                 style={styles.input}
                 value={range2Min}
                 onChangeText={handleRange2MinChange}
+                onBlur={handleRange2MinBlur}
                 keyboardType="numeric"
                 placeholder="1"
               />
