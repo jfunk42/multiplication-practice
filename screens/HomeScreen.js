@@ -28,6 +28,19 @@ export default function HomeScreen({ navigation }) {
       return;
     }
 
+    // Check maximum individual number limits
+    const MAX_NUMBER = 999;
+    if (r1Min > MAX_NUMBER || r1Max > MAX_NUMBER || r2Min > MAX_NUMBER || r2Max > MAX_NUMBER) {
+      Alert.alert('Numbers Too Large', `Individual numbers must be ${MAX_NUMBER} or less to prevent display issues`);
+      return;
+    }
+
+    // Check minimum values
+    if (r1Min < 0 || r2Min < 0) {
+      Alert.alert('Invalid Range', 'Numbers must be 0 or greater');
+      return;
+    }
+
     if (r1Min > r1Max) {
       Alert.alert('Invalid Range', 'First range: min must be less than or equal to max');
       return;
@@ -35,6 +48,17 @@ export default function HomeScreen({ navigation }) {
 
     if (r2Min > r2Max) {
       Alert.alert('Invalid Range', 'Second range: min must be less than or equal to max');
+      return;
+    }
+
+    // Check that the maximum product won't be too large
+    const maxProduct = r1Max * r2Max;
+    const MAX_PRODUCT = 100000;
+    if (maxProduct > MAX_PRODUCT) {
+      Alert.alert(
+        'Product Too Large',
+        `The largest possible answer (${r1Max} × ${r2Max} = ${maxProduct.toLocaleString()}) exceeds ${MAX_PRODUCT.toLocaleString()}.\n\nPlease use smaller numbers to prevent display issues.`
+      );
       return;
     }
 
@@ -56,6 +80,9 @@ export default function HomeScreen({ navigation }) {
         <Text style={styles.title}>Math Quiz Setup</Text>
         <Text style={styles.subtitle}>
           Practice multiplication with custom number ranges!
+        </Text>
+        <Text style={styles.hint}>
+          (Numbers up to 999, max product: 100,000)
         </Text>
 
         <View style={styles.section}>
@@ -156,8 +183,15 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     color: '#666',
+    marginBottom: 5,
+    textAlign: 'center',
+  },
+  hint: {
+    fontSize: 12,
+    color: '#999',
     marginBottom: 30,
     textAlign: 'center',
+    fontStyle: 'italic',
   },
   section: {
     backgroundColor: 'white',
