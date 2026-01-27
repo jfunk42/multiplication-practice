@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  Platform,
 } from 'react-native';
 
 export default function HomeScreen({ navigation }) {
@@ -18,6 +19,15 @@ export default function HomeScreen({ navigation }) {
 
   const MAX_NUMBER = 999999;
   const MAX_PRODUCT = 100000000;
+
+  // Platform-specific alert function
+  const showAlert = (title, message) => {
+    if (Platform.OS === 'web') {
+      window.alert(`${title}\n\n${message}`);
+    } else {
+      showAlert(title, message);
+    }
+  };
 
   const handleRange1MinChange = (value) => {
     // Only allow numbers
@@ -32,7 +42,7 @@ export default function HomeScreen({ navigation }) {
     // Check that min is less than or equal to max
     const r1Max = parseInt(range1Max);
     if (!isNaN(r1Max) && num > r1Max) {
-      Alert.alert('Invalid Range', `First range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r1Max.toLocaleString()})`);
+      showAlert('Invalid Range', `First range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r1Max.toLocaleString()})`);
     }
   };
 
@@ -47,21 +57,21 @@ export default function HomeScreen({ navigation }) {
     if (isNaN(num) || range1Max === '') return;
 
     if (num > MAX_NUMBER) {
-      Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
+      showAlert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
       return;
     }
 
     // Check that max is greater than or equal to min
     const r1Min = parseInt(range1Min);
     if (!isNaN(r1Min) && num < r1Min) {
-      Alert.alert('Invalid Range', `First range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r1Min.toLocaleString()})`);
+      showAlert('Invalid Range', `First range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r1Min.toLocaleString()})`);
       return;
     }
 
     // Check product if both max values are set
     const r2Max = parseInt(range2Max);
     if (!isNaN(r2Max) && num * r2Max > MAX_PRODUCT) {
-      Alert.alert(
+      showAlert(
         'Product Too Large',
         `${num.toLocaleString()} × ${r2Max.toLocaleString()} = ${(num * r2Max).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
       );
@@ -81,7 +91,7 @@ export default function HomeScreen({ navigation }) {
     // Check that min is less than or equal to max
     const r2Max = parseInt(range2Max);
     if (!isNaN(r2Max) && num > r2Max) {
-      Alert.alert('Invalid Range', `Second range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r2Max.toLocaleString()})`);
+      showAlert('Invalid Range', `Second range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r2Max.toLocaleString()})`);
     }
   };
 
@@ -96,21 +106,21 @@ export default function HomeScreen({ navigation }) {
     if (isNaN(num) || range2Max === '') return;
 
     if (num > MAX_NUMBER) {
-      Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
+      showAlert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
       return;
     }
 
     // Check that max is greater than or equal to min
     const r2Min = parseInt(range2Min);
     if (!isNaN(r2Min) && num < r2Min) {
-      Alert.alert('Invalid Range', `Second range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r2Min.toLocaleString()})`);
+      showAlert('Invalid Range', `Second range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r2Min.toLocaleString()})`);
       return;
     }
 
     // Check product if both max values are set
     const r1Max = parseInt(range1Max);
     if (!isNaN(r1Max) && r1Max * num > MAX_PRODUCT) {
-      Alert.alert(
+      showAlert(
         'Product Too Large',
         `${r1Max.toLocaleString()} × ${num.toLocaleString()} = ${(r1Max * num).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
       );
@@ -131,36 +141,36 @@ export default function HomeScreen({ navigation }) {
     const numQ = parseInt(numQuestions);
 
     if (isNaN(r1Min) || isNaN(r1Max) || isNaN(r2Min) || isNaN(r2Max) || isNaN(numQ)) {
-      Alert.alert('Invalid Input', 'Please enter valid numbers');
+      showAlert('Invalid Input', 'Please enter valid numbers');
       return;
     }
 
     // Check maximum individual number limits
     if (r1Min > MAX_NUMBER || r1Max > MAX_NUMBER || r2Min > MAX_NUMBER || r2Max > MAX_NUMBER) {
-      Alert.alert('Numbers Too Large', `Individual numbers must be ${MAX_NUMBER.toLocaleString()} or less to prevent display issues`);
+      showAlert('Numbers Too Large', `Individual numbers must be ${MAX_NUMBER.toLocaleString()} or less to prevent display issues`);
       return;
     }
 
     // Check minimum values
     if (r1Min < 0 || r2Min < 0) {
-      Alert.alert('Invalid Range', 'Numbers must be 0 or greater');
+      showAlert('Invalid Range', 'Numbers must be 0 or greater');
       return;
     }
 
     if (r1Min > r1Max) {
-      Alert.alert('Invalid Range', 'First range: min must be less than or equal to max');
+      showAlert('Invalid Range', 'First range: min must be less than or equal to max');
       return;
     }
 
     if (r2Min > r2Max) {
-      Alert.alert('Invalid Range', 'Second range: min must be less than or equal to max');
+      showAlert('Invalid Range', 'Second range: min must be less than or equal to max');
       return;
     }
 
     // Check that the maximum product won't be too large
     const maxProduct = r1Max * r2Max;
     if (maxProduct > MAX_PRODUCT) {
-      Alert.alert(
+      showAlert(
         'Product Too Large',
         `The largest possible answer (${r1Max.toLocaleString()} × ${r2Max.toLocaleString()} = ${maxProduct.toLocaleString()}) exceeds ${MAX_PRODUCT.toLocaleString()}.\n\nPlease use smaller numbers to prevent display issues.`
       );
@@ -168,7 +178,7 @@ export default function HomeScreen({ navigation }) {
     }
 
     if (numQ < 1 || numQ > 100) {
-      Alert.alert('Invalid Number', 'Number of questions must be between 1 and 100');
+      showAlert('Invalid Number', 'Number of questions must be between 1 and 100');
       return;
     }
 
