@@ -16,6 +16,43 @@ export default function HomeScreen({ navigation }) {
   const [range2Max, setRange2Max] = useState('10');
   const [numQuestions, setNumQuestions] = useState('10');
 
+  const MAX_NUMBER = 999999;
+  const MAX_PRODUCT = 100000000;
+
+  const handleRange1MaxChange = (value) => {
+    setRange1Max(value);
+    const num = parseInt(value);
+    if (!isNaN(num) && num > MAX_NUMBER) {
+      Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
+      return;
+    }
+    // Check product if both max values are set
+    const r2Max = parseInt(range2Max);
+    if (!isNaN(num) && !isNaN(r2Max) && num * r2Max > MAX_PRODUCT) {
+      Alert.alert(
+        'Product Too Large',
+        `${num.toLocaleString()} × ${r2Max.toLocaleString()} = ${(num * r2Max).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
+      );
+    }
+  };
+
+  const handleRange2MaxChange = (value) => {
+    setRange2Max(value);
+    const num = parseInt(value);
+    if (!isNaN(num) && num > MAX_NUMBER) {
+      Alert.alert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
+      return;
+    }
+    // Check product if both max values are set
+    const r1Max = parseInt(range1Max);
+    if (!isNaN(num) && !isNaN(r1Max) && r1Max * num > MAX_PRODUCT) {
+      Alert.alert(
+        'Product Too Large',
+        `${r1Max.toLocaleString()} × ${num.toLocaleString()} = ${(r1Max * num).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
+      );
+    }
+  };
+
   const validateAndStart = () => {
     const r1Min = parseInt(range1Min);
     const r1Max = parseInt(range1Max);
@@ -29,7 +66,6 @@ export default function HomeScreen({ navigation }) {
     }
 
     // Check maximum individual number limits
-    const MAX_NUMBER = 999999;
     if (r1Min > MAX_NUMBER || r1Max > MAX_NUMBER || r2Min > MAX_NUMBER || r2Max > MAX_NUMBER) {
       Alert.alert('Numbers Too Large', `Individual numbers must be ${MAX_NUMBER.toLocaleString()} or less to prevent display issues`);
       return;
@@ -53,7 +89,6 @@ export default function HomeScreen({ navigation }) {
 
     // Check that the maximum product won't be too large
     const maxProduct = r1Max * r2Max;
-    const MAX_PRODUCT = 100000000;
     if (maxProduct > MAX_PRODUCT) {
       Alert.alert(
         'Product Too Large',
@@ -104,7 +139,7 @@ export default function HomeScreen({ navigation }) {
               <TextInput
                 style={styles.input}
                 value={range1Max}
-                onChangeText={setRange1Max}
+                onChangeText={handleRange1MaxChange}
                 keyboardType="numeric"
                 placeholder="10"
               />
@@ -131,7 +166,7 @@ export default function HomeScreen({ navigation }) {
               <TextInput
                 style={styles.input}
                 value={range2Max}
-                onChangeText={setRange2Max}
+                onChangeText={handleRange2MaxChange}
                 keyboardType="numeric"
                 placeholder="10"
               />
