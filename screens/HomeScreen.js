@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -17,12 +17,6 @@ export default function HomeScreen({ navigation }) {
   const [range2Max, setRange2Max] = useState('10');
   const [numQuestions, setNumQuestions] = useState('10');
 
-  const range1MinRef = useRef(null);
-  const range1MaxRef = useRef(null);
-  const range2MinRef = useRef(null);
-  const range2MaxRef = useRef(null);
-  const isValidatingRef = useRef(false);
-
   const MAX_NUMBER = 999999;
   const MAX_PRODUCT = 100000000;
 
@@ -31,158 +25,28 @@ export default function HomeScreen({ navigation }) {
     if (Platform.OS === 'web') {
       window.alert(`${title}\n\n${message}`);
     } else {
-      showAlert(title, message);
+      Alert.alert(title, message);
     }
   };
 
   const handleRange1MinChange = (value) => {
-    // Only allow numbers
     const numericValue = value.replace(/[^0-9]/g, '');
     setRange1Min(numericValue);
   };
 
-  const handleRange1MinBlur = () => {
-    if (isValidatingRef.current) return;
-
-    const num = parseInt(range1Min);
-    if (isNaN(num) || range1Min === '') return;
-
-    // Check that min is less than or equal to max
-    const r1Max = parseInt(range1Max);
-    if (!isNaN(r1Max) && num > r1Max) {
-      isValidatingRef.current = true;
-      showAlert('Invalid Range', `First range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r1Max.toLocaleString()})`);
-      setTimeout(() => {
-        range1MinRef.current?.focus();
-        isValidatingRef.current = false;
-      }, 100);
-      return;
-    }
-  };
-
   const handleRange1MaxChange = (value) => {
-    // Only allow numbers
     const numericValue = value.replace(/[^0-9]/g, '');
     setRange1Max(numericValue);
   };
 
-  const handleRange1MaxBlur = () => {
-    if (isValidatingRef.current) return;
-
-    const num = parseInt(range1Max);
-    if (isNaN(num) || range1Max === '') return;
-
-    if (num > MAX_NUMBER) {
-      isValidatingRef.current = true;
-      showAlert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
-      setTimeout(() => {
-        range1MaxRef.current?.focus();
-        isValidatingRef.current = false;
-      }, 100);
-      return;
-    }
-
-    // Check that max is greater than or equal to min
-    const r1Min = parseInt(range1Min);
-    if (!isNaN(r1Min) && num < r1Min) {
-      isValidatingRef.current = true;
-      showAlert('Invalid Range', `First range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r1Min.toLocaleString()})`);
-      setTimeout(() => {
-        range1MaxRef.current?.focus();
-        isValidatingRef.current = false;
-      }, 100);
-      return;
-    }
-
-    // Check product if both max values are set
-    const r2Max = parseInt(range2Max);
-    if (!isNaN(r2Max) && num * r2Max > MAX_PRODUCT) {
-      isValidatingRef.current = true;
-      showAlert(
-        'Product Too Large',
-        `${num.toLocaleString()} × ${r2Max.toLocaleString()} = ${(num * r2Max).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
-      );
-      setTimeout(() => {
-        range1MaxRef.current?.focus();
-        isValidatingRef.current = false;
-      }, 100);
-      return;
-    }
-  };
-
   const handleRange2MinChange = (value) => {
-    // Only allow numbers
     const numericValue = value.replace(/[^0-9]/g, '');
     setRange2Min(numericValue);
   };
 
-  const handleRange2MinBlur = () => {
-    if (isValidatingRef.current) return;
-
-    const num = parseInt(range2Min);
-    if (isNaN(num) || range2Min === '') return;
-
-    // Check that min is less than or equal to max
-    const r2Max = parseInt(range2Max);
-    if (!isNaN(r2Max) && num > r2Max) {
-      isValidatingRef.current = true;
-      showAlert('Invalid Range', `Second range minimum (${num.toLocaleString()}) must be less than or equal to maximum (${r2Max.toLocaleString()})`);
-      setTimeout(() => {
-        range2MinRef.current?.focus();
-        isValidatingRef.current = false;
-      }, 100);
-      return;
-    }
-  };
-
   const handleRange2MaxChange = (value) => {
-    // Only allow numbers
     const numericValue = value.replace(/[^0-9]/g, '');
     setRange2Max(numericValue);
-  };
-
-  const handleRange2MaxBlur = () => {
-    if (isValidatingRef.current) return;
-
-    const num = parseInt(range2Max);
-    if (isNaN(num) || range2Max === '') return;
-
-    if (num > MAX_NUMBER) {
-      isValidatingRef.current = true;
-      showAlert('Number Too Large', `Maximum value is ${MAX_NUMBER.toLocaleString()}`);
-      setTimeout(() => {
-        range2MaxRef.current?.focus();
-        isValidatingRef.current = false;
-      }, 100);
-      return;
-    }
-
-    // Check that max is greater than or equal to min
-    const r2Min = parseInt(range2Min);
-    if (!isNaN(r2Min) && num < r2Min) {
-      isValidatingRef.current = true;
-      showAlert('Invalid Range', `Second range maximum (${num.toLocaleString()}) must be greater than or equal to minimum (${r2Min.toLocaleString()})`);
-      setTimeout(() => {
-        range2MaxRef.current?.focus();
-        isValidatingRef.current = false;
-      }, 100);
-      return;
-    }
-
-    // Check product if both max values are set
-    const r1Max = parseInt(range1Max);
-    if (!isNaN(r1Max) && r1Max * num > MAX_PRODUCT) {
-      isValidatingRef.current = true;
-      showAlert(
-        'Product Too Large',
-        `${r1Max.toLocaleString()} × ${num.toLocaleString()} = ${(r1Max * num).toLocaleString()} exceeds maximum product of ${MAX_PRODUCT.toLocaleString()}`
-      );
-      setTimeout(() => {
-        range2MaxRef.current?.focus();
-        isValidatingRef.current = false;
-      }, 100);
-      return;
-    }
   };
 
   const handleNumQuestionsChange = (value) => {
@@ -264,11 +128,9 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Min</Text>
               <TextInput
-                ref={range1MinRef}
                 style={styles.input}
                 value={range1Min}
                 onChangeText={handleRange1MinChange}
-                onBlur={handleRange1MinBlur}
                 keyboardType="numeric"
                 placeholder="1"
               />
@@ -277,11 +139,9 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Max</Text>
               <TextInput
-                ref={range1MaxRef}
                 style={styles.input}
                 value={range1Max}
                 onChangeText={handleRange1MaxChange}
-                onBlur={handleRange1MaxBlur}
                 keyboardType="numeric"
                 placeholder="10"
               />
@@ -295,11 +155,9 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Min</Text>
               <TextInput
-                ref={range2MinRef}
                 style={styles.input}
                 value={range2Min}
                 onChangeText={handleRange2MinChange}
-                onBlur={handleRange2MinBlur}
                 keyboardType="numeric"
                 placeholder="1"
               />
@@ -308,11 +166,9 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Max</Text>
               <TextInput
-                ref={range2MaxRef}
                 style={styles.input}
                 value={range2Max}
                 onChangeText={handleRange2MaxChange}
-                onBlur={handleRange2MaxBlur}
                 keyboardType="numeric"
                 placeholder="10"
               />
