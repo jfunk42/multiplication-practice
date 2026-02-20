@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,9 @@ import {
   Alert,
   Platform,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const SETTINGS_KEY = '@quiz_settings';
 
 export default function HomeScreen({ navigation }) {
   const [range1Min, setRange1Min] = useState('1');
@@ -16,6 +19,29 @@ export default function HomeScreen({ navigation }) {
   const [range2Min, setRange2Min] = useState('1');
   const [range2Max, setRange2Max] = useState('10');
   const [numQuestions, setNumQuestions] = useState('10');
+
+  // Load saved settings on mount
+  useEffect(() => {
+    AsyncStorage.getItem(SETTINGS_KEY).then((json) => {
+      if (!json) return;
+      try {
+        const s = JSON.parse(json);
+        if (s.range1Min !== undefined) setRange1Min(s.range1Min);
+        if (s.range1Max !== undefined) setRange1Max(s.range1Max);
+        if (s.range2Min !== undefined) setRange2Min(s.range2Min);
+        if (s.range2Max !== undefined) setRange2Max(s.range2Max);
+        if (s.numQuestions !== undefined) setNumQuestions(s.numQuestions);
+      } catch {}
+    });
+  }, []);
+
+  // Persist settings whenever any value changes
+  useEffect(() => {
+    AsyncStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ range1Min, range1Max, range2Min, range2Max, numQuestions })
+    );
+  }, [range1Min, range1Max, range2Min, range2Max, numQuestions]);
 
   const range1MinRef = useRef(null);
   const range1MaxRef = useRef(null);
