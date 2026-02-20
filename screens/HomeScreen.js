@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -17,15 +17,24 @@ export default function HomeScreen({ navigation }) {
   const [range2Max, setRange2Max] = useState('10');
   const [numQuestions, setNumQuestions] = useState('10');
 
+  const range1MinRef = useRef(null);
+  const range1MaxRef = useRef(null);
+  const range2MinRef = useRef(null);
+  const range2MaxRef = useRef(null);
+  const numQuestionsRef = useRef(null);
+
   const MAX_NUMBER = 999999;
   const MAX_PRODUCT = 100000000;
 
   // Platform-specific alert function
-  const showAlert = (title, message) => {
+  const showAlert = (title, message, fieldRef = null) => {
     if (Platform.OS === 'web') {
       window.alert(`${title}\n\n${message}`);
+      fieldRef?.current?.focus();
     } else {
-      Alert.alert(title, message);
+      Alert.alert(title, message, [
+        { text: 'OK', onPress: () => fieldRef?.current?.focus() },
+      ]);
     }
   };
 
@@ -63,29 +72,31 @@ export default function HomeScreen({ navigation }) {
     const numQ = parseInt(numQuestions);
 
     if (isNaN(r1Min) || isNaN(r1Max) || isNaN(r2Min) || isNaN(r2Max) || isNaN(numQ)) {
-      showAlert('Invalid Input', 'Please enter valid numbers');
+      const firstEmpty = isNaN(r1Min) ? range1MinRef : isNaN(r1Max) ? range1MaxRef : isNaN(r2Min) ? range2MinRef : isNaN(r2Max) ? range2MaxRef : numQuestionsRef;
+      showAlert('Invalid Input', 'Please enter valid numbers', firstEmpty);
       return;
     }
 
     // Check maximum individual number limits
     if (r1Min > MAX_NUMBER || r1Max > MAX_NUMBER || r2Min > MAX_NUMBER || r2Max > MAX_NUMBER) {
-      showAlert('Numbers Too Large', `Individual numbers must be ${MAX_NUMBER.toLocaleString()} or less to prevent display issues`);
+      const firstOver = r1Min > MAX_NUMBER ? range1MinRef : r1Max > MAX_NUMBER ? range1MaxRef : r2Min > MAX_NUMBER ? range2MinRef : range2MaxRef;
+      showAlert('Numbers Too Large', `Individual numbers must be ${MAX_NUMBER.toLocaleString()} or less to prevent display issues`, firstOver);
       return;
     }
 
     // Check minimum values
     if (r1Min < 0 || r2Min < 0) {
-      showAlert('Invalid Range', 'Numbers must be 0 or greater');
+      showAlert('Invalid Range', 'Numbers must be 0 or greater', r1Min < 0 ? range1MinRef : range2MinRef);
       return;
     }
 
     if (r1Min > r1Max) {
-      showAlert('Invalid Range', 'First range: min must be less than or equal to max');
+      showAlert('Invalid Range', 'First range: min must be less than or equal to max', range1MinRef);
       return;
     }
 
     if (r2Min > r2Max) {
-      showAlert('Invalid Range', 'Second range: min must be less than or equal to max');
+      showAlert('Invalid Range', 'Second range: min must be less than or equal to max', range2MinRef);
       return;
     }
 
@@ -94,13 +105,14 @@ export default function HomeScreen({ navigation }) {
     if (maxProduct > MAX_PRODUCT) {
       showAlert(
         'Product Too Large',
-        `The largest possible answer (${r1Max.toLocaleString()} × ${r2Max.toLocaleString()} = ${maxProduct.toLocaleString()}) exceeds ${MAX_PRODUCT.toLocaleString()}.\n\nPlease use smaller numbers to prevent display issues.`
+        `The largest possible answer (${r1Max.toLocaleString()} × ${r2Max.toLocaleString()} = ${maxProduct.toLocaleString()}) exceeds ${MAX_PRODUCT.toLocaleString()}.\n\nPlease use smaller numbers to prevent display issues.`,
+        range1MaxRef
       );
       return;
     }
 
     if (numQ < 1 || numQ > 100) {
-      showAlert('Invalid Number', 'Number of questions must be between 1 and 100');
+      showAlert('Invalid Number', 'Number of questions must be between 1 and 100', numQuestionsRef);
       return;
     }
 
@@ -128,6 +140,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Min</Text>
               <TextInput
+                ref={range1MinRef}
                 style={styles.input}
                 value={range1Min}
                 onChangeText={handleRange1MinChange}
@@ -139,6 +152,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Max</Text>
               <TextInput
+                ref={range1MaxRef}
                 style={styles.input}
                 value={range1Max}
                 onChangeText={handleRange1MaxChange}
@@ -155,6 +169,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Min</Text>
               <TextInput
+                ref={range2MinRef}
                 style={styles.input}
                 value={range2Min}
                 onChangeText={handleRange2MinChange}
@@ -166,6 +181,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Max</Text>
               <TextInput
+                ref={range2MaxRef}
                 style={styles.input}
                 value={range2Max}
                 onChangeText={handleRange2MaxChange}
@@ -179,6 +195,7 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Number of Questions</Text>
           <TextInput
+            ref={numQuestionsRef}
             style={[styles.input, styles.fullWidthInput]}
             value={numQuestions}
             onChangeText={handleNumQuestionsChange}
