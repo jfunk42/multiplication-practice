@@ -9,12 +9,23 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function ResultsScreen({ route, navigation }) {
-  const { totalQuestions, correctCount, wrongAnswers, allQuestionResults, range1, range2 } = route.params;
+  const resultParams = route?.params;
+  const totalQuestions = resultParams?.totalQuestions;
+  const correctCount = resultParams?.correctCount;
+  const wrongAnswers = resultParams?.wrongAnswers;
+  const allQuestionResults = resultParams?.allQuestionResults;
+  const range1 = resultParams?.range1;
+  const range2 = resultParams?.range2;
   const percentage = Math.round((correctCount / totalQuestions) * 100);
 
   useEffect(() => {
+    if (!resultParams) {
+      navigation.replace('Home');
+      return;
+    }
+
     saveResultToHistory();
-  }, []);
+  }, [navigation, resultParams]);
 
   const saveResultToHistory = async () => {
     try {
@@ -59,6 +70,14 @@ export default function ResultsScreen({ route, navigation }) {
     if (percentage >= 50) return '#FF9800';
     return '#f44336';
   };
+
+  if (!resultParams) {
+    return (
+      <View style={styles.container}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.container}>
