@@ -10,6 +10,11 @@ import {
   Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  QUIZ_HISTORY_KEY,
+  STREAK_REPAIR_EVERY_ACTIVE_DAYS,
+  calculateStreakInfo,
+} from '../utils/progressUtils';
 
 const HOME_SCREEN_SETTINGS_KEY = 'homeScreenSettings';
 const DEFAULT_FORM_VALUES = {
@@ -36,6 +41,7 @@ export default function HomeScreen({ navigation }) {
   const [range2Max, setRange2Max] = useState(DEFAULT_FORM_VALUES.range2Max);
   const [numQuestions, setNumQuestions] = useState(DEFAULT_FORM_VALUES.numQuestions);
   const [hasLoadedSettings, setHasLoadedSettings] = useState(false);
+  const [streakInfo, setStreakInfo] = useState(() => calculateStreakInfo([]));
 
   const range1MinRef = useRef(null);
   const range1MaxRef = useRef(null);
@@ -90,6 +96,33 @@ export default function HomeScreen({ navigation }) {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadProgress = async () => {
+      try {
+        const storedHistory = await AsyncStorage.getItem(QUIZ_HISTORY_KEY);
+
+        if (!isMounted) {
+          return;
+        }
+
+        setStreakInfo(calculateStreakInfo(storedHistory ? JSON.parse(storedHistory) : []));
+      } catch (error) {
+        console.error('Error loading streak progress:', error);
+      }
+    };
+
+    loadProgress();
+
+    const unsubscribe = navigation.addListener('focus', loadProgress);
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, [navigation]);
 
   useEffect(() => {
     if (!hasLoadedSettings) {
@@ -226,6 +259,28 @@ export default function HomeScreen({ navigation }) {
           (Numbers up to 999,999, max product: 100,000,000)
         </Text>
 
+        <View style={styles.streakCard}>
+          <Text style={styles.streakTitle}>Streak Progress</Text>
+          <View style={styles.streakStatsRow}>
+            <View style={styles.streakStat}>
+              <Text style={styles.streakValue}>{streakInfo.currentStreak}</Text>
+              <Text style={styles.streakLabel}>Current</Text>
+            </View>
+            <View style={styles.streakStat}>
+              <Text style={styles.streakValue}>{streakInfo.bestStreak}</Text>
+              <Text style={styles.streakLabel}>Best</Text>
+            </View>
+            <View style={styles.streakStat}>
+              <Text style={styles.streakValue}>{streakInfo.repairsAvailable}</Text>
+              <Text style={styles.streakLabel}>Repairs</Text>
+            </View>
+          </View>
+          <Text style={styles.streakMessage}>{streakInfo.statusMessage}</Text>
+          <Text style={styles.streakHint}>
+            Earn 1 repair every {STREAK_REPAIR_EVERY_ACTIVE_DAYS} active days.
+          </Text>
+        </View>
+
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>First Number Range</Text>
           <View style={styles.rangeRow}>
@@ -306,6 +361,13 @@ export default function HomeScreen({ navigation }) {
         >
           <Text style={styles.historyButtonText}>View Performance History</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.analyticsButton}
+          onPress={() => navigation.navigate('Analytics')}
+        >
+          <Text style={styles.historyButtonText}>View Trends & Streaks</Text>
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );
@@ -335,9 +397,60 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 12,
     color: '#999',
-    marginBottom: 30,
+    marginBottom: 20,
     textAlign: 'center',
     fontStyle: 'italic',
+  },
+  streakCard: {
+    backgroundColor: '#EEF2FF',
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  streakTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#312E81',
+    marginBottom: 12,
+  },
+  streakStatsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 10,
+  },
+  streakStat: {
+    flex: 1,
+    backgroundColor: 'white',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+  },
+  streakValue: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#4338CA',
+  },
+  streakLabel: {
+    marginTop: 4,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#6B7280',
+  },
+  streakMessage: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1F2937',
+    marginBottom: 4,
+  },
+  streakHint: {
+    fontSize: 13,
+    color: '#6B7280',
   },
   section: {
     backgroundColor: 'white',
@@ -418,5 +531,18 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
+  },
+  analyticsButton: {
+    backgroundColor: '#7C3AED',
+    borderRadius: 10,
+    padding: 18,
+    alignItems: 'center',
+    marginTop: 15,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
   },
 });

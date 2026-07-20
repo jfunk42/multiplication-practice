@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,8 +7,14 @@ import {
   ScrollView,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  QUIZ_HISTORY_KEY,
+  STREAK_REPAIR_EVERY_ACTIVE_DAYS,
+  calculateStreakInfo,
+} from '../utils/progressUtils';
 
 export default function ResultsScreen({ route, navigation }) {
+  const [streakInfo, setStreakInfo] = useState(null);
   const resultParams = route?.params;
   const totalQuestions = resultParams?.totalQuestions;
   const correctCount = resultParams?.correctCount;
@@ -41,7 +47,7 @@ export default function ResultsScreen({ route, navigation }) {
         allQuestions: allQuestionResults,
       };
 
-      const existingHistory = await AsyncStorage.getItem('quizHistory');
+      const existingHistory = await AsyncStorage.getItem(QUIZ_HISTORY_KEY);
       let history = existingHistory ? JSON.parse(existingHistory) : [];
       history.unshift(result);
 
@@ -49,7 +55,8 @@ export default function ResultsScreen({ route, navigation }) {
         history = history.slice(0, 50);
       }
 
-      await AsyncStorage.setItem('quizHistory', JSON.stringify(history));
+      await AsyncStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(history));
+      setStreakInfo(calculateStreakInfo(history));
     } catch (error) {
       console.error('Error saving result to history:', error);
     }
@@ -91,6 +98,26 @@ export default function ResultsScreen({ route, navigation }) {
             {correctCount} / {totalQuestions} correct
           </Text>
         </View>
+
+        {streakInfo && (
+          <View style={styles.streakCard}>
+            <Text style={styles.streakTitle}>Streak update</Text>
+            <View style={styles.streakRow}>
+              <View style={styles.streakStat}>
+                <Text style={styles.streakValue}>{streakInfo.currentStreak}</Text>
+                <Text style={styles.streakLabel}>Current streak</Text>
+              </View>
+              <View style={styles.streakStat}>
+                <Text style={styles.streakValue}>{streakInfo.repairsAvailable}</Text>
+                <Text style={styles.streakLabel}>Repairs ready</Text>
+              </View>
+            </View>
+            <Text style={styles.streakMessage}>{streakInfo.statusMessage}</Text>
+            <Text style={styles.streakHint}>
+              Earn 1 repair every {STREAK_REPAIR_EVERY_ACTIVE_DAYS} active days.
+            </Text>
+          </View>
+        )}
 
         {wrongAnswers.length > 0 && (
           <View style={styles.reviewSection}>
@@ -137,6 +164,13 @@ export default function ResultsScreen({ route, navigation }) {
         >
           <Text style={styles.buttonText}>View History</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.button, styles.analyticsButton]}
+          onPress={() => navigation.navigate('Analytics')}
+        >
+          <Text style={styles.buttonText}>View Trends & Streaks</Text>
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );
@@ -177,6 +211,50 @@ const styles = StyleSheet.create({
   scoreDetail: {
     fontSize: 18,
     color: '#666',
+  },
+  streakCard: {
+    backgroundColor: '#EEF2FF',
+    borderRadius: 15,
+    padding: 18,
+    marginBottom: 20,
+  },
+  streakTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#312E81',
+    marginBottom: 12,
+  },
+  streakRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 10,
+  },
+  streakStat: {
+    flex: 1,
+    backgroundColor: 'white',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+  },
+  streakValue: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#4338CA',
+  },
+  streakLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginTop: 4,
+  },
+  streakMessage: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1F2937',
+    marginBottom: 4,
+  },
+  streakHint: {
+    fontSize: 13,
+    color: '#6B7280',
   },
   reviewSection: {
     marginBottom: 20,
@@ -265,6 +343,9 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     backgroundColor: '#2196F3',
+  },
+  analyticsButton: {
+    backgroundColor: '#7C3AED',
   },
   buttonText: {
     color: 'white',

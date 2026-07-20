@@ -9,6 +9,14 @@ import {
   Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  QUIZ_HISTORY_KEY,
+  STREAK_REPAIR_EVERY_ACTIVE_DAYS,
+  calculateOverallStats,
+  calculateStreakInfo,
+  formatQuizDate,
+  getScoreColor,
+} from '../utils/progressUtils';
 
 export default function HistoryScreen({ navigation }) {
   const [history, setHistory] = useState([]);
@@ -27,13 +35,15 @@ export default function HistoryScreen({ navigation }) {
   }, [navigation]);
 
   const loadHistory = async () => {
-    try {
-      const existingHistory = await AsyncStorage.getItem('quizHistory');
-      if (existingHistory) {
-        setHistory(JSON.parse(existingHistory));
-      }
-    } catch (error) {
-      console.error('Error loading history:', error);
+      try {
+        const existingHistory = await AsyncStorage.getItem(QUIZ_HISTORY_KEY);
+        if (existingHistory) {
+          setHistory(JSON.parse(existingHistory));
+        } else {
+          setHistory([]);
+        }
+      } catch (error) {
+        console.error('Error loading history:', error);
     } finally {
       setLoading(false);
     }
@@ -64,7 +74,7 @@ export default function HistoryScreen({ navigation }) {
 
     if (confirmed) {
       try {
-        await AsyncStorage.removeItem('quizHistory');
+        await AsyncStorage.removeItem(QUIZ_HISTORY_KEY);
         setHistory([]);
       } catch (error) {
         console.error('Error clearing history:', error);
@@ -75,43 +85,6 @@ export default function HistoryScreen({ navigation }) {
         }
       }
     }
-  };
-
-  const formatDate = (isoString) => {
-    const date = new Date(isoString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  };
-
-  const getScoreColor = (percentage) => {
-    if (percentage >= 90) return '#4CAF50';
-    if (percentage >= 70) return '#8BC34A';
-    if (percentage >= 50) return '#FF9800';
-    return '#f44336';
-  };
-
-  const calculateStats = () => {
-    if (history.length === 0) return null;
-
-    const totalQuizzes = history.length;
-    const avgPercentage =
-      history.reduce((sum, item) => sum + item.percentage, 0) / totalQuizzes;
-    const totalQuestions = history.reduce((sum, item) => sum + item.totalQuestions, 0);
-    const totalCorrect = history.reduce((sum, item) => sum + item.correctCount, 0);
-    const bestScore = Math.max(...history.map((item) => item.percentage));
-
-    return {
-      totalQuizzes,
-      avgPercentage: Math.round(avgPercentage),
-      totalQuestions,
-      totalCorrect,
-      bestScore,
-    };
   };
 
   const toggleWrongAnswers = (index) => {
@@ -147,7 +120,8 @@ export default function HistoryScreen({ navigation }) {
     }
   };
 
-  const stats = calculateStats();
+  const stats = calculateOverallStats(history);
+  const streakInfo = calculateStreakInfo(history);
 
   if (loading) {
     return (
@@ -190,12 +164,47 @@ export default function HistoryScreen({ navigation }) {
           </View>
         )}
 
-        <TouchableOpacity
-          style={styles.homeButton}
-          onPress={() => navigation.navigate('Home')}
-        >
-          <Text style={styles.homeButtonText}>🏠 Back to Home</Text>
-        </TouchableOpacity>
+        <View style={styles.streakCard}>
+          <Text style={styles.streakTitle}>Streak Tracking</Text>
+          <View style={styles.streakGrid}>
+            <View style={styles.streakItem}>
+              <Text style={styles.streakValue}>{streakInfo.currentStreak}</Text>
+              <Text style={styles.streakLabel}>Current streak</Text>
+            </View>
+            <View style={styles.streakItem}>
+              <Text style={styles.streakValue}>{streakInfo.bestStreak}</Text>
+              <Text style={styles.streakLabel}>Best streak</Text>
+            </View>
+            <View style={styles.streakItem}>
+              <Text style={styles.streakValue}>{streakInfo.repairsAvailable}</Text>
+              <Text style={styles.streakLabel}>Repairs ready</Text>
+            </View>
+            <View style={styles.streakItem}>
+              <Text style={styles.streakValue}>{streakInfo.activeDays}</Text>
+              <Text style={styles.streakLabel}>Active days</Text>
+            </View>
+          </View>
+          <Text style={styles.streakMessage}>{streakInfo.statusMessage}</Text>
+          <Text style={styles.streakHint}>
+            Earn 1 repair every {STREAK_REPAIR_EVERY_ACTIVE_DAYS} active days.
+          </Text>
+        </View>
+
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            style={[styles.actionButton, styles.homeButton]}
+            onPress={() => navigation.navigate('Home')}
+          >
+            <Text style={styles.actionButtonText}>🏠 Back to Home</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionButton, styles.analyticsButton]}
+            onPress={() => navigation.navigate('Analytics')}
+          >
+            <Text style={styles.actionButtonText}>📈 Trends & Streaks</Text>
+          </TouchableOpacity>
+        </View>
 
         {history.length === 0 ? (
           <View style={styles.emptyContainer}>
@@ -214,12 +223,12 @@ export default function HistoryScreen({ navigation }) {
             </View>
 
             {history.map((item, index) => (
-              <View key={index} style={styles.historyCard}>
-                <View style={styles.historyHeader}>
-                  <Text style={styles.historyDate}>{formatDate(item.date)}</Text>
-                  <View
-                    style={[
-                      styles.percentageBadge,
+                <View key={index} style={styles.historyCard}>
+                  <View style={styles.historyHeader}>
+                    <Text style={styles.historyDate}>{formatQuizDate(item.date)}</Text>
+                    <View
+                      style={[
+                        styles.percentageBadge,
                       { backgroundColor: getScoreColor(item.percentage) },
                     ]}
                   >
@@ -352,6 +361,54 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 5,
   },
+  streakCard: {
+    backgroundColor: '#EEF2FF',
+    borderRadius: 15,
+    padding: 20,
+    marginBottom: 20,
+  },
+  streakTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#312E81',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+  streakGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  streakItem: {
+    width: '48%',
+    alignItems: 'center',
+    marginBottom: 12,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: 'white',
+  },
+  streakValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#4338CA',
+    marginBottom: 5,
+  },
+  streakLabel: {
+    fontSize: 13,
+    color: '#6B7280',
+    textAlign: 'center',
+  },
+  streakMessage: {
+    fontSize: 14,
+    color: '#1F2937',
+    fontWeight: '600',
+    marginTop: 4,
+    marginBottom: 4,
+  },
+  streakHint: {
+    fontSize: 13,
+    color: '#6B7280',
+  },
   statsTitle: {
     fontSize: 22,
     fontWeight: 'bold',
@@ -469,11 +526,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#f44336',
   },
-  homeButton: {
-    backgroundColor: '#4CAF50',
+  actionRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 20,
+  },
+  actionButton: {
+    flex: 1,
     borderRadius: 10,
     padding: 15,
-    marginBottom: 20,
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -481,7 +542,13 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
-  homeButtonText: {
+  homeButton: {
+    backgroundColor: '#4CAF50',
+  },
+  analyticsButton: {
+    backgroundColor: '#7C3AED',
+  },
+  actionButtonText: {
     color: 'white',
     fontSize: 16,
     fontWeight: 'bold',

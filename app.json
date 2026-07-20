@@ -2,7 +2,7 @@
   "expo": {
     "name": "Math Quiz App",
     "slug": "mathquiz",
-    "version": "1.0.12",
+    "version": "1.0.18",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "com.jfunk42.mathquiz",
-      "versionCode": 11,
+      "versionCode": 20260505,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#4CAF50"
