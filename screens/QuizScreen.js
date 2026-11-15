@@ -273,7 +273,8 @@ export default function QuizScreen({ route, navigation }) {
                 <TextInput
                   style={[styles.scratchPadInput, isCompactLayout && styles.scratchPadInputCompact]}
                   value={scratchPad}
-                  onChangeText={setScratchPad}
+                  onChangeText={(text) => setScratchPad(text.replace(/[^0-9]/g, ''))}
+                  keyboardType="number-pad"
                   placeholder="Work it out here..."
                   multiline
                   numberOfLines={isCompactLayout ? 2 : 3}

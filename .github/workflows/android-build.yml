@@ -1,0 +1,95 @@
+name: Android builds
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      build_aab:
+        description: Also build a signed Play Store AAB (requires upload signing secrets)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.format }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        format: ${{ fromJSON(inputs.build_aab && '["apk","aab"]' || '["apk"]') }}
+    env:
+      ANDROID_RELEASE_SIGNING: ${{ matrix.format == 'aab' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare upload keystore
+        if: matrix.format == 'aab'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Configure ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD repository secrets before requesting a Play Store AAB."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-upload.jks"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm test
+      - name: Generate Android project
+        run: |
+          npx expo prebuild --platform android --no-install
+          printf '\napply from: rootProject.file("../.github/android-ci.gradle")\n' >> android/app/build.gradle
+      - name: Set Android version code
+        id: version
+        env:
+          VERSION_CODE_BASE: ${{ vars.ANDROID_VERSION_CODE_BASE }}
+        run: |
+          node <<'NODE' >> "$GITHUB_OUTPUT"
+          const base = Number(process.env.VERSION_CODE_BASE || require('./app.json').expo.android.versionCode);
+          const run = Number(process.env.GITHUB_RUN_NUMBER);
+          const versionCode = base + run;
+          if (!Number.isSafeInteger(base) || base < 1 || !Number.isSafeInteger(run) || run < 1 || versionCode > 2100000000) {
+            throw new Error('Invalid Android version code base or workflow run number');
+          }
+          console.log(`version_code=${versionCode}`);
+          NODE
+      - name: Build APK
+        if: matrix.format == 'apk'
+        working-directory: android
+        run: ./gradlew :app:assembleRelease -PciVersionCode=${{ steps.version.outputs.version_code }} --no-daemon
+      - name: Build signed AAB
+        if: matrix.format == 'aab'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/android-upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :app:bundleRelease -PciVersionCode=${{ steps.version.outputs.version_code }} --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.format == 'apk' && 'testing-apk' || 'play-store-aab' }}
+          path: ${{ matrix.format == 'apk' && 'android/app/build/outputs/apk/release/app-release.apk' || 'android/app/build/outputs/bundle/release/app-release.aab' }}
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove upload keystore
+        if: always() && matrix.format == 'aab'
+        run: rm -f "$RUNNER_TEMP/android-upload.jks"

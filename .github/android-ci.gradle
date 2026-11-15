@@ -1,0 +1,49 @@
+def ciVersionCode = providers.gradleProperty("ciVersionCode").get().toInteger()
+if (ciVersionCode < 1 || ciVersionCode > 2100000000) {
+    throw new GradleException("Invalid CI Android version code")
+}
+
+def releaseSigning = System.getenv("ANDROID_RELEASE_SIGNING")
+if (!(releaseSigning in ["true", "false"])) {
+    throw new GradleException("ANDROID_RELEASE_SIGNING must be true or false")
+}
+
+android {
+    defaultConfig {
+        versionCode ciVersionCode
+    }
+
+    if (releaseSigning == "true") {
+        [
+            "ANDROID_KEYSTORE_PATH",
+            "ANDROID_KEYSTORE_PASSWORD",
+            "ANDROID_KEY_ALIAS",
+            "ANDROID_KEY_PASSWORD",
+        ].each { name ->
+            if (!System.getenv(name)) {
+                throw new GradleException("Missing upload signing environment variable: ${name}")
+            }
+        }
+
+        signingConfigs {
+            ciUpload {
+                storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+
+        buildTypes {
+            release {
+                signingConfig signingConfigs.ciUpload
+            }
+        }
+    } else {
+        buildTypes {
+            release {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+}

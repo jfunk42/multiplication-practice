@@ -58,13 +58,41 @@ npm start
 
 ### Building a Standalone APK
 
-To create a production APK:
+Generate the native Android project and build a standalone testing APK locally:
 
 ```bash
-expo build:android
+npx expo prebuild --platform android --no-install
+cd android
+./gradlew :app:assembleRelease
 ```
 
-Follow the prompts to configure your app. The APK will be available for download once the build completes.
+The generated project uses a debug signing key by default. This APK includes the JavaScript bundle and runs without Metro, but it is for testing only. Use the GitHub Actions signed AAB build below for Google Play.
+
+### GitHub Actions Android Builds
+
+The **Android builds** workflow runs tests and builds a standalone testing APK on pull requests, pushes to `main` or `master`, and manual runs. Select **Also build a signed Play Store AAB** when running the workflow manually to build both files:
+
+- `testing-apk`: `app-release.apk`, signed with a debug key for installation on Android devices without a development server.
+- `play-store-aab`: `app-release.aab`, signed with your upload key for Google Play Console.
+
+Builds run entirely on GitHub-hosted runners using the Android SDK and Gradle. Expo prebuild only generates the native project from the app's existing Expo libraries; no Expo account, token, EAS credentials, or Expo build service is used.
+
+For Play Store builds, add these repository secrets under **Settings > Secrets and variables > Actions**:
+
+- `ANDROID_KEYSTORE_BASE64`: the Base64-encoded upload keystore file.
+- `ANDROID_KEYSTORE_PASSWORD`: the keystore password.
+- `ANDROID_KEY_ALIAS`: the upload key alias.
+- `ANDROID_KEY_PASSWORD`: the key password.
+
+Reuse the existing upload keystore if this app is already registered with Google Play. Never commit the keystore or passwords. The testing APK uses a different signing key and cannot update a Play Store-signed installation; uninstall that installation or use a separate test device.
+
+Open **Actions > Android builds > Run workflow**, enable the AAB option if signing secrets are configured, and download the files from the run's **Artifacts** section (retained for 14 days). A requested AAB build fails explicitly if signing secrets are missing; it never substitutes a debug-signed bundle.
+
+CI sets `versionCode` to the base in `app.json` plus the workflow run number. If Google Play already has a higher version code, set the repository variable `ANDROID_VERSION_CODE_BASE` to at least that value before building. This workflow builds files only; it does not submit or publish to Google Play.
+
+Android builds target API 36 to meet the current Google Play submission requirement.
+
+Run the scratch-pad regression test locally with `npm test`. The scratch pad accepts digits only, including pasted input; letters, punctuation, and whitespace are removed.
 
 ## How to Use
 
