@@ -73,7 +73,7 @@ The generated project uses a debug signing key by default. This APK includes the
 The **Android builds** workflow runs tests and builds a standalone testing APK on pull requests, pushes to `main` or `master`, and manual runs. Select **Also build a signed Play Store AAB** when running the workflow manually to build both files:
 
 - `testing-apk`: `app-release.apk`, signed with a debug key for installation on Android devices without a development server.
-- `play-store-aab`: `app-release.aab`, signed with your upload key for Google Play Console.
+- `mathquiz-<version>-<versionCode>-google-play`: a ZIP containing the matching `.aab` filename, signed with your upload key for Google Play Console (for example, `mathquiz-1.0.19-20260509-google-play.aab`).
 
 Builds run entirely on GitHub-hosted runners using the Android SDK and Gradle. Expo prebuild only generates the native project from the app's existing Expo libraries; no Expo account, token, EAS credentials, or Expo build service is used.
 

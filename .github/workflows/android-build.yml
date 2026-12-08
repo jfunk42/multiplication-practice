@@ -86,10 +86,29 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew :app:bundleRelease -PciVersionCode=${{ steps.version.outputs.version_code }} --no-daemon
+      - name: Prepare Play Store download
+        if: matrix.format == 'aab'
+        id: aab
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          node <<'NODE' >> "$GITHUB_OUTPUT"
+          const fs = require('node:fs');
+          const { version } = require('./app.json').expo;
+          if (typeof version !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(version)) {
+            throw new Error('Invalid app version for release filename');
+          }
+          const name = `mathquiz-${version}-${process.env.VERSION_CODE}-google-play`;
+          const path = `dist/releases/${name}.aab`;
+          fs.mkdirSync('dist/releases', { recursive: true });
+          fs.copyFileSync('android/app/build/outputs/bundle/release/app-release.aab', path);
+          console.log(`name=${name}`);
+          console.log(`path=${path}`);
+          NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.format == 'apk' && 'testing-apk' || 'play-store-aab' }}
-          path: ${{ matrix.format == 'apk' && 'android/app/build/outputs/apk/release/app-release.apk' || 'android/app/build/outputs/bundle/release/app-release.aab' }}
+          name: ${{ matrix.format == 'apk' && 'testing-apk' || steps.aab.outputs.name }}
+          path: ${{ matrix.format == 'apk' && 'android/app/build/outputs/apk/release/app-release.apk' || steps.aab.outputs.path }}
           if-no-files-found: error
           retention-days: 14
       - name: Remove upload keystore
